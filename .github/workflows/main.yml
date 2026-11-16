@@ -29,6 +29,16 @@ jobs:
           hugo-version: 'latest'
           extended: true
 
+      # Hugo v0.170.0 removed LibSass. The theme SCSS (toCSS) needs the latest standalone Dart Sass in PATH.
+      - name: Install Dart Sass
+        run: |
+          tag=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/sass/dart-sass/releases/latest)
+          tag=${tag##*/}
+          curl -fsSL "https://github.com/sass/dart-sass/releases/download/${tag}/dart-sass-${tag}-linux-x64.tar.gz" \
+            | tar -xz -C "${{ runner.temp }}"
+          echo "${{ runner.temp }}/dart-sass" >> "$GITHUB_PATH"
+          "${{ runner.temp }}/dart-sass/sass" --version
+
       - name: Setup Pages
         uses: actions/configure-pages@v6
 
