@@ -84,6 +84,10 @@ I have given 20+ talks at international and regional conferences:
 - **MDPI Applied Sciences** (Jan 2019): [A Novel Massive Deployment Solution Based on the Peer-to-Peer Protocol](https://www.mdpi.com/2076-3417/9/2/296)
 - **Master Thesis** (Dec 2017): Decentralized Image Deployment in Datacenter
 
+## Awards
+
+- **Open Source Contribution Award, 2026 Taiwan AI Impact Awards (IT Matters Awards)** (Dec 2026): [2026台灣AI影響力獎「開源貢獻獎」｜黃宇強](https://www.cw.com.tw/ai/article/5145685)
+
 ## Work Experience
 
 - **Nov 2025 - Now | Solution Architect, Senior Network Engineer - Stranity**
