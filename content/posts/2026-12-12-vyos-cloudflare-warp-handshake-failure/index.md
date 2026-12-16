@@ -2,7 +2,7 @@
 title: "VyOS 上 Cloudflare WARP (wgcf) Handshake 失敗排查紀錄"
 subtitle: "從 Reserved Bytes、wireguard-go、Network Namespace 一路查到 IPv6 Source Address"
 date: 2026-12-12T15:37:50+08:00
-lastmod: 2026-12-12T15:37:50+08:00
+lastmod: 2026-12-16T10:53:02+08:00
 draft: false
 author: "Date Huang"
 authorLink: ""
@@ -62,6 +62,10 @@ seo:
 家裡的 VyOS 用 wgcf 註冊的 Cloudflare WARP 帳號建了一個 WireGuard 介面，只把 Fastly 的流量丟進去。每天凌晨四點 PPPoE 重連之後，WARP 偶爾就再也 Handshake 不回來。這篇紀錄一下這次排查的過程，雖然最後問題消失了，但 Root Cause 其實還沒有確認。
 
 <!--more-->
+
+{{< admonition tip "2026-12-16 更新" >}}
+問題後來又重現了，升級 Kernel 並沒有修好。這次確認只換 WireGuard 的 Source Port 就能重現成功和失敗，而且 Cloudflare 其實有回 ICMPv6 port unreachable。詳見文末的 [2026-12-16 更新](#update-20261216)。
+{{< /admonition >}}
 
 先講結論：更新 VyOS 並重開機，用原本的 wgcf Profile 重建介面之後，WARP 恢復正常，也通過了一次 PPPoE 重連和後續好幾次 Rekey。過程中最有價值的兩個發現是：
 
@@ -676,6 +680,97 @@ flowchart TD
 目前的做法就是維持現有設定，不為了驗證特別 Downgrade Kernel，也不加 Privacy IPv6 或 NAT 的 Workaround。接下來觀察 3 到 7 天的日常重連，如果都穩定，這次就算是 mitigated / no longer reproducible，而不是已經找到 Root Cause。
 
 這次最大的收穫是：WARP 這種東西出問題時，Source Address 和 UDP Flow 本身就是一個變因。只換 Port 或 Endpoint 測不出來的東西，換一個完整的 Source Address 就有可能看到不同結果。也不要太快把問題歸咎給 IP 黑名單、Cloudflare Backend 或某個 Kernel Patch，證據還不夠的時候，就老實寫「還沒確認」。
+
+## 2026-12-16 更新：問題重現，關鍵是 Source Port {#update-20261216}
+
+12/16 凌晨四點 PPPoE 重連之後，WARP 又 Handshake 不回來了。當時已經是 `6.18.67-1-vyos`，所以升級 Kernel 並沒有解決問題。
+
+### Cloudflare 其實有回應
+
+之前抓封包只過濾 UDP，所以只看得到一直重送的 Initiation。這次把 ICMPv6 Destination Unreachable 也加進來：
+
+```bash
+sudo tcpdump -ni pppoe0 \
+    '(udp and host 2001:db8:cf::1) or (icmp6 and ip6[40] = 1)'
+```
+
+每個 Initiation 送出去大約 6 ms 後，就會收到一個 port unreachable：
+
+```text
+2001:db8:1:1::100.55778 > 2001:db8:cf::1.4500: UDP, length 148
+2001:db8:cf:ffff::1 > 2001:db8:1:1::100: ICMP6, destination unreachable,
+    unreachable port, 2001:db8:cf::1 udp port 4500
+```
+
+ICMP 的來源不是 Endpoint 本身，而是另一個屬於 Cloudflare 網段的位址（這裡一樣換成文件用的範圍）。當時的 Outer Source、Route 和 Conntrack 都正常，也沒有經過 NAT。
+
+### 只換 Source Port 的 A/B/A
+
+Source IPv6、Endpoint、Remote Port 和 Key 都不變，只改 Local Port：
+
+```bash
+sudo wg set wg10000 listen-port <PORT>
+```
+
+| 順序 | Local Port | 結果 |
+|---:|---:|---|
+| 1 | 55778 | 失敗，收到 port unreachable |
+| 2 | 51821 | 15 秒內沒有 Handshake |
+| 3 | 51822 | 成功 |
+| 4 | 55778 | 又收到 port unreachable，既有的 Session 也不通 |
+| 5 | 51822 | 約 2 秒內重新 Handshake |
+
+之後手動重連 PPPoE，Source IPv6 換掉了，重連前能通的 Port 48349 就不通，又換了兩次隨機 Port 才恢復。
+
+### 修正後的判斷
+
+成敗跟「Source Address + Source Port」的組合有關。目前最合理的解釋是 Cloudflare 依 Flow Hash 分流，有些組合會被送到不收這個 UDP Port 的機器。這樣前面的現象就說得通了：
+
+- 問題常在 PPPoE 重連後出現，因為 Source IPv6 變了，分流結果也跟著變。
+- 借用 Debian 的 `/128` 會成功，因為換了一個 Flow。
+- 換 Port 有時有效，卻不是穩定的解法，因為下次換 IP 又要重新碰運氣。
+
+還沒確認的部分：
+
+- Cloudflare 內部的實際原因。分流是從外部行為推測的，沒有 Cloudflare 端的紀錄。
+- 之前的失敗是不是都同一個原因，因為當時沒有抓 ICMP。
+- IPv4 Endpoint 和其他 Remote Port 是否有相同行為，這次沒有測。
+
+### Workaround：重連後自動換 Port
+
+因為 Source IPv6 每次重連都會變，固定 `listen-port` 沒有用。我在 `restart_pppoe.sh` 的最後面加上檢查，WARP 不通就換一個隨機 Port：
+
+```bash
+# WARP recovery
+# Wait for a usable global IPv6 address, so WireGuard does not pick a wrong source address.
+tries=0
+while [ $tries -lt 60 ] && ! ip -6 addr show dev pppoe0 scope global -tentative 2>/dev/null | grep -q inet6; do
+    tries=$((tries + 1))
+    sleep 1
+done
+sleep 5
+
+# Cloudflare rejects some source address and port combinations.
+# Try random source ports until traffic passes through the tunnel.
+tries=0
+while ! ping -n -q -I wg10000 -c 3 -w 25 1.1.1.1 >/dev/null 2>&1; do
+    if [ $tries -ge 30 ]; then
+        logger -t warp-recovery "WARP still down after $tries port changes"
+        exit 1
+    fi
+    tries=$((tries + 1))
+    sudo wg set wg10000 listen-port 0
+done
+logger -t warp-recovery "WARP up on port $(sudo wg show wg10000 listen-port) after $tries port changes"
+```
+
+完整跑過一次 PPPoE 重連，從斷線到 WARP 恢復大約 2 分 9 秒：
+
+```text
+warp-recovery: WARP up on port 42387 after 2 port changes
+```
+
+這只是 Workaround，不是根治。Router 重開機，或 PPPoE 在其他時間自己斷線重連時，這支 Script 不會執行，需要的話要另外排程檢查。
 
 ## 參考資料
 
