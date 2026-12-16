@@ -2,7 +2,7 @@
 title: "ezio-fuse: Seed and Restore EZIO Disk Images with Any BitTorrent Client"
 subtitle: "A small FUSE filesystem that turns a hex file name into a disk offset"
 date: 2026-12-16T21:10:00+08:00
-lastmod: 2026-12-16T21:10:00+08:00
+lastmod: 2026-12-16T21:23:05+08:00
 draft: false
 author: "Date Huang"
 authorLink: ""
@@ -138,7 +138,7 @@ All data from all runs passed the check: every restored extent matched the sourc
 
 ### Seeding
 
-**Seeding from disk: transfer speed, ratio to native EZIO**
+**Seeding from disk: speed relative to native EZIO, higher is better**
 
 {{< echarts "100%" "24rem" >}}
 {"backgroundColor":"transparent","animation":false,"legend":{"top":0,"left":"center","itemWidth":12,"itemHeight":12},"tooltip":{"trigger":"axis","axisPointer":{"type":"shadow"}},"grid":{"left":8,"right":44,"top":72,"bottom":8,"containLabel":true},"xAxis":{"type":"value","axisLine":{"show":true,"lineStyle":{"color":"#8c8c8c"}},"min":0,"max":1.2,"interval":0.2,"splitLine":{"lineStyle":{"type":"solid","width":1,"opacity":0.3}},"splitArea":{"show":false}},"yAxis":{"type":"category","axisLine":{"lineStyle":{"color":"#8c8c8c"}},"inverse":true,"data":["amd64, large","arm64, large","amd64, small","arm64, small"],"axisTick":{"show":false},"splitArea":{"show":false},"splitLine":{"show":false}},"series":[{"name":"libtorrent + ezio-fuse","type":"bar","barMaxWidth":14,"barGap":"20%","itemStyle":{"color":"#257de0","borderRadius":[0,4,4,0]},"label":{"show":true,"position":"right","fontSize":12,"fontWeight":"bold","color":"#828282","textBorderWidth":0,"textBorderColor":"transparent"},"data":[{"value":0.84,"label":{"formatter":"0.84"}},{"value":1.0,"label":{"formatter":"1.00"}},{"value":0.93,"label":{"formatter":"0.93"}},{"value":0.6,"label":{"formatter":"0.60"}}],"markLine":{"silent":true,"symbol":"none","lineStyle":{"type":[6,4],"width":1.5,"color":"#8c8c8c"},"label":{"formatter":"EZIO = 1.00","position":"start","color":"#8c8c8c"},"data":[{"xAxis":1}]}},{"name":"libtorrent + plain directory","type":"bar","barMaxWidth":14,"barGap":"20%","itemStyle":{"color":"#00b894","borderRadius":[0,4,4,0]},"label":{"show":true,"position":"right","fontSize":12,"fontWeight":"bold","color":"#828282","textBorderWidth":0,"textBorderColor":"transparent"},"data":[{"value":0.96,"label":{"formatter":"0.96"}},{"value":1.0,"label":{"formatter":"1.00"}},{"value":1.05,"label":{"formatter":"1.05"}},{"value":1.01,"label":{"formatter":"1.01"}}]}]}
@@ -148,7 +148,7 @@ Seeding from disk is close to EZIO for large extents (0.84 and 1.00). With small
 
 ### Restore
 
-**Restore to disk: transfer only, ratio to native EZIO**
+**Restore to disk, transfer only: speed relative to native EZIO, higher is better**
 
 {{< echarts "100%" "28rem" >}}
 {"backgroundColor":"transparent","animation":false,"legend":{"top":0,"left":"center","itemWidth":12,"itemHeight":12},"tooltip":{"trigger":"axis","axisPointer":{"type":"shadow"}},"grid":{"left":8,"right":44,"top":72,"bottom":8,"containLabel":true},"xAxis":{"type":"value","axisLine":{"show":true,"lineStyle":{"color":"#8c8c8c"}},"min":0,"max":1.2,"interval":0.2,"splitLine":{"lineStyle":{"type":"solid","width":1,"opacity":0.3}},"splitArea":{"show":false}},"yAxis":{"type":"category","axisLine":{"lineStyle":{"color":"#8c8c8c"}},"inverse":true,"data":["amd64, large","arm64, large","amd64, small","arm64, small"],"axisTick":{"show":false},"splitArea":{"show":false},"splitLine":{"show":false}},"series":[{"name":"libtorrent + ezio-fuse","type":"bar","barMaxWidth":14,"barGap":"20%","itemStyle":{"color":"#257de0","borderRadius":[0,4,4,0]},"label":{"show":true,"position":"right","fontSize":12,"fontWeight":"bold","color":"#828282","textBorderWidth":0,"textBorderColor":"transparent"},"data":[{"value":0.68,"label":{"formatter":"0.68"}},{"value":0.74,"label":{"formatter":"0.74"}},{"value":0.41,"label":{"formatter":"0.41"}},{"value":0.23,"label":{"formatter":"0.23"}}],"markLine":{"silent":true,"symbol":"none","lineStyle":{"type":[6,4],"width":1.5,"color":"#8c8c8c"},"label":{"formatter":"EZIO = 1.00","position":"start","color":"#8c8c8c"},"data":[{"xAxis":1}]}},{"name":"qBittorrent + ezio-fuse","type":"bar","barMaxWidth":14,"barGap":"20%","itemStyle":{"color":"#f47230","borderRadius":[0,4,4,0]},"label":{"show":true,"position":"right","fontSize":12,"fontWeight":"bold","color":"#828282","textBorderWidth":0,"textBorderColor":"transparent"},"data":[{"value":0.67,"label":{"formatter":"0.67"}},{"value":0.73,"label":{"formatter":"0.73"}},{"value":0.34,"label":{"formatter":"0.34"}},{"value":0.19,"label":{"formatter":"0.19"}}]},{"name":"libtorrent + plain directory","type":"bar","barMaxWidth":14,"barGap":"20%","itemStyle":{"color":"#00b894","borderRadius":[0,4,4,0]},"label":{"show":true,"position":"right","fontSize":12,"fontWeight":"bold","color":"#828282","textBorderWidth":0,"textBorderColor":"transparent"},"data":[{"value":1.0,"label":{"formatter":"1.00"}},{"value":0.69,"label":{"formatter":"0.69"}},{"value":1.13,"label":{"formatter":"1.13"}},{"value":0.86,"label":{"formatter":"0.86"}}]}]}
@@ -160,13 +160,13 @@ The arm64 large job shows the plain directory below ezio-fuse (0.69 against 0.74
 
 The restore is only done when the data is on the disk. The next chart adds the client stop and the final sync. Every setup must sync, so on disk the gap gets smaller: 0.77 and 0.86 with large extents. With small extents it stays large on arm64 (0.30 and 0.35).
 
-**Restore to disk: until the data is synced, ratio to native EZIO**
+**Restore to disk, until the data is synced: speed relative to native EZIO, higher is better**
 
 {{< echarts "100%" "28rem" >}}
 {"backgroundColor":"transparent","animation":false,"legend":{"top":0,"left":"center","itemWidth":12,"itemHeight":12},"tooltip":{"trigger":"axis","axisPointer":{"type":"shadow"}},"grid":{"left":8,"right":44,"top":72,"bottom":8,"containLabel":true},"xAxis":{"type":"value","axisLine":{"show":true,"lineStyle":{"color":"#8c8c8c"}},"min":0,"max":1.2,"interval":0.2,"splitLine":{"lineStyle":{"type":"solid","width":1,"opacity":0.3}},"splitArea":{"show":false}},"yAxis":{"type":"category","axisLine":{"lineStyle":{"color":"#8c8c8c"}},"inverse":true,"data":["amd64, large","arm64, large","amd64, small","arm64, small"],"axisTick":{"show":false},"splitArea":{"show":false},"splitLine":{"show":false}},"series":[{"name":"libtorrent + ezio-fuse","type":"bar","barMaxWidth":14,"barGap":"20%","itemStyle":{"color":"#257de0","borderRadius":[0,4,4,0]},"label":{"show":true,"position":"right","fontSize":12,"fontWeight":"bold","color":"#828282","textBorderWidth":0,"textBorderColor":"transparent"},"data":[{"value":0.77,"label":{"formatter":"0.77"}},{"value":0.86,"label":{"formatter":"0.86"}},{"value":0.63,"label":{"formatter":"0.63"}},{"value":0.35,"label":{"formatter":"0.35"}}],"markLine":{"silent":true,"symbol":"none","lineStyle":{"type":[6,4],"width":1.5,"color":"#8c8c8c"},"label":{"formatter":"EZIO = 1.00","position":"start","color":"#8c8c8c"},"data":[{"xAxis":1}]}},{"name":"qBittorrent + ezio-fuse","type":"bar","barMaxWidth":14,"barGap":"20%","itemStyle":{"color":"#f47230","borderRadius":[0,4,4,0]},"label":{"show":true,"position":"right","fontSize":12,"fontWeight":"bold","color":"#828282","textBorderWidth":0,"textBorderColor":"transparent"},"data":[{"value":0.77,"label":{"formatter":"0.77"}},{"value":0.86,"label":{"formatter":"0.86"}},{"value":0.54,"label":{"formatter":"0.54"}},{"value":0.3,"label":{"formatter":"0.30"}}]},{"name":"libtorrent + plain directory","type":"bar","barMaxWidth":14,"barGap":"20%","itemStyle":{"color":"#00b894","borderRadius":[0,4,4,0]},"label":{"show":true,"position":"right","fontSize":12,"fontWeight":"bold","color":"#828282","textBorderWidth":0,"textBorderColor":"transparent"},"data":[{"value":0.95,"label":{"formatter":"0.95"}},{"value":0.82,"label":{"formatter":"0.82"}},{"value":1.05,"label":{"formatter":"1.05"}},{"value":1.01,"label":{"formatter":"1.01"}}]}]}
 {{< /echarts >}}
 
-The same numbers as a table:
+The same numbers as a table (speed relative to native EZIO, higher is better):
 
 | Test | Job | libtorrent + ezio-fuse | qBittorrent + ezio-fuse | libtorrent + plain directory |
 | --- | --- | ---: | ---: | ---: |
