@@ -2,15 +2,15 @@
 title: "ezio-fuse: Seed and Restore EZIO Disk Images with Any BitTorrent Client"
 subtitle: "A small FUSE filesystem that turns a hex file name into a disk offset"
 date: 2026-12-16T21:10:00+08:00
-lastmod: 2026-12-16T21:23:05+08:00
+lastmod: 2026-12-16T21:25:34+08:00
 draft: false
 author: "Date Huang"
 authorLink: ""
-description: "EZIO writes BitTorrent data straight to a raw partition, but both ends must run EZIO. ezio-fuse is a FUSE filesystem that shows a block device as files named by a hex offset, so qBittorrent, Transmission or plain libtorrent can seed and restore EZIO torrents. This post shows how it works, how to use it, and what it costs in speed."
+description: "EZIO writes BitTorrent data straight to a raw partition, but both ends must run EZIO. ezio-fuse is a FUSE filesystem that shows a block device as files named by a hex offset, so qBittorrent, Transmission or plain libtorrent can seed and restore EZIO torrents, and rsync or curl can restore them too. This post shows how it works, how to use it, and what it costs in speed."
 license: ""
 images: []
 
-tags: ["ezio", "ezio-fuse", "fuse", "bittorrent", "bt", "imaging", "deployment", "libtorrent", "qbittorrent", "go"]
+tags: ["ezio", "ezio-fuse", "fuse", "bittorrent", "bt", "imaging", "deployment", "libtorrent", "qbittorrent", "rsync", "go"]
 categories: ["ezio"]
 
 featuredImage: ""
@@ -44,7 +44,9 @@ seo:
 
 In [the EZIO post]({{< ref "/posts/2026-05-23-ezio-bittorrent-disk-imaging" >}}) I explained how EZIO moves a raw disk image with BitTorrent and writes each block straight to the partition. That part works well. But it has one limit: both ends must run EZIO. A normal BitTorrent client cannot seed an EZIO torrent, and it cannot restore one.
 
-[ezio-fuse](https://github.com/tjjh89017/ezio-fuse) removes that limit. It is a small FUSE filesystem in Go. It shows a block device as files, so qBittorrent, Transmission or any other client can read and write the disk as if it were a download folder. This post explains the idea, shows how to use it, and shows what it costs in speed compared with native EZIO.
+I have worked on EZIO for nearly nine years, and I will talk about that journey at FOSDEM 2027. Before the talk, I started to revisit some of my original design decisions. EZIO puts the mapping from torrent data to disk blocks inside a custom libtorrent storage backend. So I asked: what if that logic moved out of the BitTorrent client and into the filesystem layer?
+
+[ezio-fuse](https://github.com/tjjh89017/ezio-fuse) is the result. It is a small FUSE filesystem in Go. It shows a block device as files, so qBittorrent, Transmission or any other client can read and write the disk as if it were a download folder. It is an experiment, not a replacement for EZIO: it trades some performance for flexibility and interoperability. This post explains the idea, shows how to use it with BitTorrent and with plain file tools, and shows what it costs in speed compared with native EZIO.
 
 <!--more-->
 
@@ -52,7 +54,7 @@ In [the EZIO post]({{< ref "/posts/2026-05-23-ezio-bittorrent-disk-imaging" >}})
 
 EZIO is fast because it is a custom libtorrent disk backend. It calls `pread()` and `pwrite()` on the partition and never touches a filesystem. The cost is that only EZIO understands this layout. If you want to seed from a machine that has qBittorrent but no EZIO, or restore a disk with a client that you already run, you are stuck.
 
-I did not want to change every client. A FUSE filesystem sits below all of them. If the disk looks like a folder with the right files in it, every client that can write files in place can use it.
+A FUSE filesystem sits below all clients. If the disk looks like a folder with the right files in it, every client that can write files in place can use it.
 
 ## The idea: the file name is the offset
 
@@ -116,7 +118,38 @@ wait "$pid"; echo "ezio-fuse exit code: $?"    # 0: the disk is synced
 
 The `chmod 0555` line matters. If the mount is missing, the client writes into the plain directory below it and still reports 100%. With mode 0555 owned by root, nothing can write there.
 
-The client must write each file in place, under its own name. ezio-fuse refuses names like `.part` or `.!qB` and logs a warning. qBittorrent works with its defaults. For Transmission, set `"rename-partial-files": false`, `"incomplete-dir-enabled": false` and `"torrent-added-verify-mode": "full"`. The README has a table for more clients, and also for rsync, wget and curl.
+The client must write each file in place, under its own name. ezio-fuse refuses names like `.part` or `.!qB` and logs a warning. qBittorrent works with its defaults. For Transmission, set `"rename-partial-files": false`, `"incomplete-dir-enabled": false` and `"torrent-added-verify-mode": "full"`. The README has a table for more clients.
+
+## Beyond BitTorrent: rsync, cp, wget and curl
+
+The mount does not care which program writes the files. rsync, cp, wget and curl see regular files. They do not need to know the image format or where the data sits on the disk. The file name already says that. So BitTorrent is one way to move the data, not a requirement.
+
+The source must be a directory with one regular file for each extent, named by its hex offset and exactly as long as the extent. The files of an EZIO torrent look like that. For example, a normal client can download the torrent once into a normal directory, and that directory can then be the source.
+
+Mount the target as in the restore example above, then copy into it. With rsync:
+
+```sh
+rsync -r --inplace --whole-file /srv/sda1/ /mnt/ezio/sda1/
+```
+
+With curl, one file at a time, from an HTTP server that serves the same files:
+
+```sh
+curl -sf -o /mnt/ezio/sda1/100000 http://server/sda1/100000
+```
+
+wget works the same way with `-O NAME`. After the copy, unmount and wait for exit code 0, the same as with a BitTorrent client.
+
+The limits, and why:
+
+- **No temporary files and no rename.** A name must be a hex offset, so ezio-fuse refuses every other name, and rename gives `EPERM`. rsync needs `--inplace`. Without it, rsync writes a temporary file first, the copy fails, and the disk does not change.
+- **No sparse mode.** A tool that skips zero blocks leaves the old disk data in those blocks, without an error. Do not use `cp --sparse=always`, `rsync --sparse` or `dd conv=sparse`. Use `cp --sparse=never`, because cp also skips the holes of a sparse source by default.
+- **A read-only mount lists no files.** ezio-fuse does not know which offsets exist, so `rsync -r` from a read-only mount copies nothing. Also, each file there ends at the device end, so it is not a source of extent-sized files.
+- **The exit code is the proof.** As with BitTorrent, the data is on the disk only after a clean unmount and exit code 0.
+
+What these tools do not give you is what BitTorrent adds: a hash for each piece, checked before the data counts as done, and peers that share the load. rsync and curl copy from one source to one target.
+
+The end-to-end tests in CI cover these tools on loop devices, on amd64 and arm64, and compare the whole device after each case. rsync and the plain file tools (cp, dd and others) run on the Ubuntu runner and in Debian, Fedora and Alpine containers. wget, curl and aria2c restore over HTTP from a local server. A weekly stress job repeats random rounds with rsync, cp and dd. I have no speed numbers for these tools.
 
 ## Performance
 
