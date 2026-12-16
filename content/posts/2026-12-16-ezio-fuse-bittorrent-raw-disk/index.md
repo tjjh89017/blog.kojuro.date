@@ -2,7 +2,7 @@
 title: "ezio-fuse: Seed and Restore EZIO Disk Images with Any BitTorrent Client"
 subtitle: "A small FUSE filesystem that turns a hex file name into a disk offset"
 date: 2026-12-16T21:10:00+08:00
-lastmod: 2026-12-16T21:29:20+08:00
+lastmod: 2026-12-16T21:31:05+08:00
 draft: false
 author: "Date Huang"
 authorLink: ""
@@ -42,7 +42,7 @@ seo:
   images: []
 ---
 
-In [the EZIO post]({{< ref "/posts/2026-05-23-ezio-bittorrent-disk-imaging" >}}) I explained how EZIO moves a raw disk image with BitTorrent and writes each block straight to the partition. That part works well. But it has one limit: to seed from the raw disk or restore to it, both ends must run EZIO. A normal BitTorrent client can handle an EZIO torrent only as files in a directory, not on the raw disk.
+In [the EZIO post]({{< ref "/posts/2026-05-23-ezio-bittorrent-disk-imaging" >}}) I explained how EZIO moves a raw disk image with BitTorrent and writes each block straight to the partition. That part works well. But it has one limit: any machine that seeds from the raw disk or restores to it must run EZIO. A normal BitTorrent client can handle an EZIO torrent only as files in a directory, not on the raw disk.
 
 I have worked on EZIO for nearly nine years, and I will talk about that journey at FOSDEM 2027. Before the talk, I started to revisit some of my original design decisions. EZIO puts the mapping from torrent data to disk blocks inside a custom libtorrent storage backend. So I asked: what if that logic moved out of the BitTorrent client and into the filesystem layer?
 
