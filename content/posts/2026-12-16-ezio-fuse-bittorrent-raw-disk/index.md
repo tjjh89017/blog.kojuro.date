@@ -2,7 +2,7 @@
 title: "ezio-fuse: Seed and Restore EZIO Disk Images with Any BitTorrent Client"
 subtitle: "A small FUSE filesystem that turns a hex file name into a disk offset"
 date: 2026-12-16T21:10:00+08:00
-lastmod: 2026-12-16T21:31:05+08:00
+lastmod: 2026-12-16T21:36:50+08:00
 draft: false
 author: "Date Huang"
 authorLink: ""
@@ -163,7 +163,7 @@ The short answer: seeding from disk is close to native EZIO when the extents are
 - The setups that are compared run in turn in the same job, in a new order each time, with the page cache dropped before each run. Each value is the median of 5 runs.
 - libtorrent 2.0.12 (in EZIO and in the Python test client) and qBittorrent 5.1.4. Each client keeps its own settings. They are not equalised: for example, EZIO has a much bigger disk queue than the libtorrent test client, and qBittorrent uses its defaults.
 
-All values are speed ratios to native EZIO in the same job, so EZIO = 1.00 and higher is better. Different jobs can run on different machines, so do not compare one row with another. Disk results are noisy: a difference of about 0.1 is not reliable.
+The charts show speed ratios to native EZIO in the same job, so EZIO = 1.00 and higher is better. The measured speeds in MB/s follow after the ratio table. Different jobs ran on different machines, so do not compare one row with another. Disk results are noisy: a difference of about 0.1 is not reliable.
 
 "libtorrent + plain directory" is the same libtorrent client writing normal files in a normal directory, without ezio-fuse. It helps to see how much of the gap comes from FUSE and how much from the client.
 
@@ -201,6 +201,8 @@ The restore is only done when the data is on the disk. The next chart adds the c
 
 The same numbers as a table (speed relative to native EZIO, higher is better):
 
+<div style="overflow-x: auto;">
+
 | Test | Job | libtorrent + ezio-fuse | qBittorrent + ezio-fuse | libtorrent + plain directory |
 | --- | --- | ---: | ---: | ---: |
 | Seed | amd64, large | 0.84 | - | 0.96 |
@@ -216,11 +218,56 @@ The same numbers as a table (speed relative to native EZIO, higher is better):
 | Restore, with sync | amd64, small | 0.63 | 0.54 | 1.05 |
 | Restore, with sync | arm64, small | 0.35 | 0.30 | 1.01 |
 
+</div>
+
 Native EZIO = 1.00 in every row. I did not test qBittorrent as a seeder.
+
+### Measured throughput
+
+These are the measured speeds behind the ratios, in MB/s (1 MB/s = 10<sup>6</sup> bytes per second). Each cell is the median of 5 runs, with the slowest and the fastest run in brackets. Higher is better. The jobs ran on different CPUs, so compare the values only inside one row, not between rows. These are numbers from small CI runners, not limits of the hardware.
+
+**Seeding from disk, MB/s**
+
+<div style="overflow-x: auto; white-space: nowrap;">
+
+| Job | EZIO | libtorrent<br>+ ezio-fuse | qBittorrent<br>+ ezio-fuse | libtorrent<br>+ plain<br>directory |
+| --- | ---: | ---: | ---: | ---: |
+| amd64, large | 407<br>(328–417) | 344<br>(315–400) | not tested | 390<br>(334–409) |
+| arm64, large | 418<br>(417–418) | 416<br>(413–421) | not tested | 417<br>(416–418) |
+| amd64, small | 218<br>(216–222) | 204<br>(203–207) | not tested | 228<br>(228–230) |
+| arm64, small | 361<br>(360–362) | 216<br>(210–220) | not tested | 366<br>(357–371) |
+
+</div>
+
+**Restore to disk, transfer only, MB/s**
+
+<div style="overflow-x: auto; white-space: nowrap;">
+
+| Job | EZIO | libtorrent<br>+ ezio-fuse | qBittorrent<br>+ ezio-fuse | libtorrent<br>+ plain<br>directory |
+| --- | ---: | ---: | ---: | ---: |
+| amd64, large | 361<br>(258–468) | 247<br>(227–311) | 240<br>(220–259) | 361<br>(250–371) |
+| arm64, large | 506<br>(327–649) | 374<br>(350–439) | 369<br>(365–423) | 350<br>(324–420) |
+| amd64, small | 265<br>(253–317) | 110<br>(108–114) | 89<br>(88–90) | 300<br>(268–357) |
+| arm64, small | 393<br>(330–404) | 91<br>(89–93) | 77<br>(75–79) | 336<br>(255–414) |
+
+</div>
+
+**Restore to disk, until the data is synced, MB/s**
+
+<div style="overflow-x: auto; white-space: nowrap;">
+
+| Job | EZIO | libtorrent<br>+ ezio-fuse | qBittorrent<br>+ ezio-fuse | libtorrent<br>+ plain<br>directory |
+| --- | ---: | ---: | ---: | ---: |
+| amd64, large | 184<br>(166–217) | 142<br>(129–166) | 142<br>(138–155) | 175<br>(144–196) |
+| arm64, large | 246<br>(209–318) | 211<br>(203–247) | 212<br>(208–262) | 202<br>(198–243) |
+| amd64, small | 146<br>(145–184) | 91<br>(91–93) | 79<br>(77–79) | 153<br>(151–188) |
+| arm64, small | 241<br>(224–246) | 84<br>(80–85) | 71<br>(70–72) | 243<br>(217–248) |
+
+</div>
 
 The same jobs also ran on tmpfs, to see the software limit without a disk. There the restore gap is bigger: libtorrent + ezio-fuse reaches 0.16 to 0.37 of EZIO, while libtorrent with a plain directory reaches 0.69 to 0.94. That is the clearest view of the FUSE cost.
 
-These ratios are indicative only. The runners are small, both ends share one machine, there is no real network, and the data is synthetic. I have not tested on real hardware yet.
+These numbers are indicative only. The runners are small, both ends share one machine, there is no real network, and the data is synthetic. I have not tested on real hardware yet.
 
 ### Where the time goes
 
@@ -232,7 +279,7 @@ I ran each job once more with `--debug` and counted the FUSE requests. Some of t
 
 **Small extents, seeding: reads more than needed.** Measured: ezio-fuse reads 6.7 to 6.9 times the data size, against 2.0 times with large extents (the client reads everything once for its hash check, so 2.0 is normal). Not verified: in read-only mode every file reaches the device end, so kernel readahead can read past the extent into data that the client does not need. If that is true, it is a good place to improve.
 
-One more point, also not tested: in the small-extent restore jobs, ezio-fuse ran at about the speed of a 1 GbE link. On a 1 GbE network the network may hide most of the gap. A faster network would show it.
+One more point, also not tested: in the small-extent restore jobs, ezio-fuse ran at 77 to 110 MB/s, close to what a 1 GbE link can carry (about 118 MB/s). On a 1 GbE network the network may hide most of the gap. A faster network would show it.
 
 ## Things to know
 
