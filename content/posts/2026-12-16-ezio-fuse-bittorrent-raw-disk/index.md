@@ -2,11 +2,11 @@
 title: "ezio-fuse: Seed and Restore EZIO Disk Images with Any BitTorrent Client"
 subtitle: "A small FUSE filesystem that turns a hex file name into a disk offset"
 date: 2026-12-16T21:10:00+08:00
-lastmod: 2026-12-16T21:25:34+08:00
+lastmod: 2026-12-16T21:29:20+08:00
 draft: false
 author: "Date Huang"
 authorLink: ""
-description: "EZIO writes BitTorrent data straight to a raw partition, but both ends must run EZIO. ezio-fuse is a FUSE filesystem that shows a block device as files named by a hex offset, so qBittorrent, Transmission or plain libtorrent can seed and restore EZIO torrents, and rsync or curl can restore them too. This post shows how it works, how to use it, and what it costs in speed."
+description: "EZIO writes BitTorrent data straight to a raw partition, but only EZIO can seed from or restore to the raw disk directly. ezio-fuse is a FUSE filesystem that shows a block device as files named by a hex offset, so qBittorrent, Transmission or plain libtorrent can seed and restore EZIO torrents, and rsync or curl can restore them too. This post shows how it works, how to use it, and what it costs in speed."
 license: ""
 images: []
 
@@ -42,7 +42,7 @@ seo:
   images: []
 ---
 
-In [the EZIO post]({{< ref "/posts/2026-05-23-ezio-bittorrent-disk-imaging" >}}) I explained how EZIO moves a raw disk image with BitTorrent and writes each block straight to the partition. That part works well. But it has one limit: both ends must run EZIO. A normal BitTorrent client cannot seed an EZIO torrent, and it cannot restore one.
+In [the EZIO post]({{< ref "/posts/2026-05-23-ezio-bittorrent-disk-imaging" >}}) I explained how EZIO moves a raw disk image with BitTorrent and writes each block straight to the partition. That part works well. But it has one limit: to seed from the raw disk or restore to it, both ends must run EZIO. A normal BitTorrent client can handle an EZIO torrent only as files in a directory, not on the raw disk.
 
 I have worked on EZIO for nearly nine years, and I will talk about that journey at FOSDEM 2027. Before the talk, I started to revisit some of my original design decisions. EZIO puts the mapping from torrent data to disk blocks inside a custom libtorrent storage backend. So I asked: what if that logic moved out of the BitTorrent client and into the filesystem layer?
 
@@ -52,7 +52,7 @@ I have worked on EZIO for nearly nine years, and I will talk about that journey 
 
 ## Why a filesystem
 
-EZIO is fast because it is a custom libtorrent disk backend. It calls `pread()` and `pwrite()` on the partition and never touches a filesystem. The cost is that only EZIO understands this layout. If you want to seed from a machine that has qBittorrent but no EZIO, or restore a disk with a client that you already run, you are stuck.
+EZIO is fast because it is a custom libtorrent disk backend. It calls `pread()` and `pwrite()` on the partition and never touches a filesystem. The cost is that only EZIO understands this layout. A standard client such as qBittorrent only works with regular files. To seed or restore with it, the disk blocks must first exist as BitTorrent files in a directory. It cannot read them from the raw disk or write them to it directly.
 
 A FUSE filesystem sits below all clients. If the disk looks like a folder with the right files in it, every client that can write files in place can use it.
 
