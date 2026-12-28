@@ -19,7 +19,7 @@ featuredImagePreview: "images/fosdem.png"
 hiddenFromHomePage: false
 hiddenFromSearch: false
 twemoji: false
-lightgallery: true
+lightbox: true
 ruby: true
 fraction: true
 fontawesome: true
@@ -37,8 +37,7 @@ math:
   # ...
 mapbox:
   # ...
-share:
-  enable: true
+share: true
   # ...
 comment:
   enable: true

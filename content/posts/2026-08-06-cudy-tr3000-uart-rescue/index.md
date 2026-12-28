@@ -19,7 +19,7 @@ featuredImagePreview: ""
 hiddenFromHomePage: false
 hiddenFromSearch: false
 twemoji: false
-lightgallery: true
+lightbox: true
 ruby: true
 fraction: true
 fontawesome: true
@@ -35,8 +35,7 @@ code:
 math:
   enable: false
 mapbox:
-share:
-  enable: true
+share: true
 comment:
   enable: true
 ---

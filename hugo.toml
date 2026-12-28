@@ -206,12 +206,6 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # Android browser theme color
     # Android 浏览器主题色
     themeColor = "#ffffff"
-    # Safari mask icon color
-    # Safari 图标颜色
-    iconColor = "#5bbad5"
-    # Windows v8-11 tile color
-    # Windows v8-11 磁贴颜色
-    tileColor = "#da532c"
 
   # Search config
   # 搜索配置
@@ -375,12 +369,12 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # whether to hide a page from search results
     # 是否在搜索结果中隐藏一篇文章
     hiddenFromSearch = false
-    # whether to enable twemoji
-    # 是否使用 twemoji
-    twemoji = false
-    # whether to enable lightgallery
-    # 是否使用 lightgallery
-    lightgallery = false
+    # whether to open images in the lightbox
+    # 是否使用图片灯箱
+    lightbox = false
+    # share buttons of the posts, in order
+    # 文章页面的分享按钮, 按顺序显示
+    share = ["X", "Threads", "Facebook", "Linkedin", "Weibo", "Diaspora", "Telegram"]
     # whether to enable the ruby extended syntax
     # 是否使用 ruby 扩展语法
     ruby = true
@@ -417,6 +411,9 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
       # the maximum number of lines of displayed code by default
       # 默认展开显示的代码行数
       maxShownLines = 200
+      # whether to show the line numbers by default
+      # 是否默认显示行号
+      lineNos = true
     # [params.page.code.render]
     #   goat = true
     #   mermaid = true
@@ -462,36 +459,6 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
       # whether to add FullscreenControl (https://docs.mapbox.com/mapbox-gl-js/api/#fullscreencontrol)
       # 是否添加 FullscreenControl (https://docs.mapbox.com/mapbox-gl-js/api/#fullscreencontrol)
       fullscreen = true
-    # Social share links in post page
-    # 文章页面的分享信息设置
-    [params.page.share]
-      enable = true
-      X = true
-      Threads = true
-      Facebook = true
-      Linkedin = true
-      Whatsapp = false
-      Pinterest = false
-      Tumblr = false
-      HackerNews = false
-      Reddit = false
-      VK = false
-      Buffer = false
-      Xing = false
-      Line = false
-      Instapaper = false
-      Pocket = false
-      Flipboard = false
-      Weibo = true
-      Blogger = false
-      Baidu = false
-      Odnoklassniki = false
-      Evernote = false
-      Skype = false
-      Trello = false
-      Diaspora = true
-      Mix = false
-      Telegram = true
     # Comment config
     # 评论系统设置
     [params.page.comment]

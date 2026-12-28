@@ -4,7 +4,7 @@ date: 2026-03-24
 draft: false
 description: "About Date Huang - Cloud & Network Solution Architect"
 
-lightgallery: true
+lightbox: true
 ---
 
 ## Hi, I'm Date Huang
