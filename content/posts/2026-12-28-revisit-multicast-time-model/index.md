@@ -2,7 +2,7 @@
 title: "重看碩論裡的 Multicast 模型：機率寫對了，後果寫錯了"
 subtitle: ""
 date: 2026-12-28T22:06:13+08:00
-lastmod: 2026-12-28T22:49:15+08:00
+lastmod: 2026-12-28T22:52:10+08:00
 draft: false
 author: "Date Huang"
 authorLink: ""
@@ -247,7 +247,7 @@ $$T(N) = T_{\text{fast}} \times (1 + (r - 1) \times P(N))$$
 | 24 | 1,992 | 1,900 | 1,817 |
 | 32 | 2,203 | 2,200 | 2,434 |
 
-![左：1 到 32 台的 multicast 實測時間與兩個模型的 fit 結果。右：整組機器的三種狀態與大約的速度](images/mcast-states.png "灰點是實測，藍線是新模型，虛線是碩論公式。右邊的第三種狀態 Stuck 是後面的推論，不是從這批資料 fit 出來的")
+![左：1 到 32 台的 multicast 實測時間與兩個模型的 fit 結果。右：整組機器的三種狀態與大約的速度](images/mcast-states-v2.png "灰點是實測，藍線是新模型，虛線是碩論公式。右邊的第三種狀態 Stuck 是後面的推論，不是從這批資料 fit 出來的")
 
 換算成速度，快的時候整組約 157 MB/s，慢的時候約 16 MB/s。再換算成每個 slice 要多等多久：
 
