@@ -3,7 +3,7 @@ title: "2026 年末回顧"
 subtitle: ""
 date: 2026-12-31T16:53:29+08:00
 lastmod: 2026-12-31T16:53:29+08:00
-draft: false
+draft: true
 author: "Date Huang"
 authorLink: ""
 description: "回顧 2026 年：五場研討會演講、STUNMESH-go、vRouter-Operator 跟 EZIO 三個專案的進度，還有一些雜事。"
