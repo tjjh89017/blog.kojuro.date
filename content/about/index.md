@@ -28,9 +28,9 @@ I am also a contributor to the VyOS open-source project, where I work on the Kub
 
 ### Projects I Maintain
 
-- **[STUNMESH-go](https://github.com/tjjh89017/stunmesh-go)** ![GitHub stars](https://img.shields.io/github/stars/tjjh89017/stunmesh-go?style=flat) - A tool that builds peer-to-peer WireGuard mesh VPN without self-hosted infrastructure. It uses STUN with raw sockets and cBPF to discover NAT endpoints. It supports pluggable backends including Cloudflare DNS and shell scripts. It works on Linux (amd64, arm, arm64, mipsle), FreeBSD, macOS, and embedded routers like VyOS, EdgeOS, and OpenWrt. Presented at FOSDEM 2026 and AsiaBSDCon 2026.
-- **[EZIO](https://github.com/tjjh89017/ezio)** ![GitHub stars](https://img.shields.io/github/stars/tjjh89017/ezio?style=flat) - A BitTorrent-based bare-metal OS deployment tool developed with support from the National Center for High-Performance Computing (NCHC), Taiwan. It uses peer-to-peer data distribution so the deployment time stays nearly constant no matter how many machines you deploy. It streams data directly to the disk without buffering, and supports many file systems (ext2/3/4, NTFS, FAT, Btrfs, XFS, and more). It was integrated into Clonezilla as Lite Server mode since version 2.6.0-31. Written in C++ using libtorrent-rasterbar. Published in MDPI Applied Sciences (2019) and IEEE Access (2021).
-- **[vRouter-Operator](https://github.com/tjjh89017/vrouter-operator)** ![GitHub stars](https://img.shields.io/github/stars/tjjh89017/vrouter-operator?style=flat) - A Kubernetes Operator written in Go for VyOS router configuration management. It uses a CRD-based architecture with VRouterTemplate, VRouterTarget, VRouterBinding, and VRouterConfig resources. It delivers configuration through QEMU Guest Agent over VirtIO channel, so it does not need SSH or network access to the router. It supports KubeVirt and Proxmox VE as backends, and includes validating webhooks and Helm chart packaging. Released v1.0.0 in March 2026.
+- **[STUNMESH-go](https://github.com/tjjh89017/stunmesh-go)** ![GitHub stars](https://img.shields.io/github/stars/tjjh89017/stunmesh-go?style=flat) - A tool that builds peer-to-peer WireGuard mesh VPN without self-hosted infrastructure. It uses STUN with raw sockets and cBPF to discover NAT endpoints. It supports pluggable backends including Cloudflare DNS, OpenDHT, and shell scripts. It works on Linux (amd64, arm, arm64, mipsle), FreeBSD, macOS, Windows, Android, and embedded routers like VyOS, EdgeOS, and OpenWrt. Presented at FOSDEM 2026, AsiaBSDCon 2026, and EuroBSDCon 2026.
+- **[EZIO](https://github.com/tjjh89017/ezio)** ![GitHub stars](https://img.shields.io/github/stars/tjjh89017/ezio?style=flat) - A BitTorrent-based bare-metal OS deployment tool developed with support from the National Center for High-Performance Computing (NCHC), Taiwan. It uses peer-to-peer data distribution so the deployment time stays nearly constant no matter how many machines you deploy. It streams data directly to the disk without buffering, and supports many file systems (ext2/3/4, NTFS, FAT, Btrfs, XFS, and more). It has been integrated into Clonezilla as Lite Server mode since version 2.6.0-31. Written in C++ using libtorrent-rasterbar. Published in MDPI Applied Sciences (2019) and IEEE Access (2021). Presented at Open Source Summit Korea 2026.
+- **[vRouter-Operator](https://github.com/tjjh89017/vrouter-operator)** ![GitHub stars](https://img.shields.io/github/stars/tjjh89017/vrouter-operator?style=flat) - A Kubernetes Operator written in Go for VyOS router configuration management. It uses a CRD-based architecture with VRouterTemplate, VRouterTarget, VRouterBinding, and VRouterConfig resources. It delivers configuration through QEMU Guest Agent over a VirtIO channel, so it does not need SSH or network access to the router. It supports KubeVirt and Proxmox VE as backends, and includes validating webhooks and Helm chart packaging. Released v1.0.0 in March 2026 and v1.4.0 in December 2026. Presented at DevConf.CZ 2026.
 - **[VyOS on DPU](https://github.com/tjjh89017/vyos-build-arm64)** - Ported VyOS to NVIDIA BlueField-2 DPU and ARM64 platforms. Built custom ARM64 images with kernel patches. Tested on Ampere eMAG, ARM64 VM, and Raspberry Pi 4.
 - **[kvnet](https://github.com/tjjh89017/kvnet)** - A VXLAN overlay network controller for Kubernetes and KubeVirt. It provides OpenStack Neutron-like L2/L3 overlay networking with VXLAN and VPC for multi-tenant network isolation. Built entirely with native Linux network components.
 - **DozenCloud Project** - One of the earliest independent efforts to build an OpenStack cloud on ARM64 hardware. Started in 2015 to provide ARM virtual environments for university students using affordable ARM boards (Raspberry Pi, Banana Pi M2). Later ported to ARMv8 64-bit on GIGABYTE R150-T60 servers. Presented at SITCON 2016, OpenStack Day Taiwan 2016, and Open Source Summit North America 2017.
@@ -51,10 +51,10 @@ I have given 20+ talks at international and regional conferences:
 
 | Year | Conference | Topic |
 |------|-----------|-------|
-| 2026 | EuroBSDCon 2026 (Bruseels) | Porting STUNMESH-go to FreeBSD and macOS: Building Peer-to-Peer WireGuard Networks |
-| 2026 | Open Source Summit Korea 2026 | EZIO: Predictable, Fast, Scalable BitTorrent-Based Bare Metal Provisioning |
+| 2026 | EuroBSDCon 2026 (Brussels) | Porting STUNMESH-go to FreeBSD and macOS: Building Peer-to-Peer WireGuard Networks |
+| 2026 | Open Source Summit Korea 2026 (Seoul) | EZIO: Predictable, Fast, Scalable BitTorrent-Based Bare Metal Provisioning |
 | 2026 | DevConf.CZ 2026 (Brno) | vRouter-Operator: Bringing GitOps and IaC to Virtual Network Functions in Kubernetes |
-| 2026 | AsiaBSDCon 2026 | Porting STUNMESH-go to FreeBSD and macOS: Building Peer-to-Peer WireGuard Networks |
+| 2026 | AsiaBSDCon 2026 (Taipei) | Porting STUNMESH-go to FreeBSD and macOS: Building Peer-to-Peer WireGuard Networks |
 | 2026 | FOSDEM 2026 (Brussels) | STUNMESH-go: Building P2P WireGuard Mesh Without Self-Hosted Infrastructure |
 | 2025 | COSCUP 2025 | STUNMESH-go: WireGuard NAT Traversal Tool - Origin and Introduction |
 | 2024 | VMUG Australia Meetup | How to Configure and Maintain BGP-EVPN with VyOS in VMware vSphere Solutions |
@@ -64,7 +64,7 @@ I have given 20+ talks at international and regional conferences:
 | 2024 | COSCUP 2024 | The Business Challenges of Open Source Projects |
 | 2024 | OSC Nagoya 2024 (Japan) | Enterprise Networking with VyOS, an Open Source Router |
 | 2023 | COSCUP 2023 | Designing Kubernetes Controllers and CRDs in Practice - Using Networking as an Example |
-| 2021 | OpenInfra Day Asia 2021 | Cloud Infrastructure Interconnect with Wireguard and OSPF |
+| 2021 | OpenInfra Day Asia 2021 | Cloud Infrastructure Interconnect with WireGuard and OSPF |
 | 2021 | COSCUP 2021 | Cloud Infrastructure Interconnect with WireGuard and OSPF |
 | 2019 | TWNOG 4.0 | Next Generation IDC Network Solution Overview |
 | 2019 | OSC Tokyo Fall 2019 (Japan) | Build Redundant Gaming Network with WireGuard and BGP |
@@ -82,7 +82,7 @@ I have given 20+ talks at international and regional conferences:
 - **US Patent US11146631B1** (Oct 2021): Method for Deploying Computer Operating Environment and Deployment System (Assignee: National Applied Research Laboratories)
 - **IEEE Access** (Feb 2021): A BitTorrent Mechanism-Based Solution for Massive System Deployment
 - **MDPI Applied Sciences** (Jan 2019): [A Novel Massive Deployment Solution Based on the Peer-to-Peer Protocol](https://www.mdpi.com/2076-3417/9/2/296)
-- **Master Thesis** (Dec 2017): Decentralized Image Deployment in Datacenter
+- **Master's Thesis** (Dec 2017): Decentralized Image Deployment in Datacenter
 
 ## Awards
 
@@ -94,7 +94,7 @@ I have given 20+ talks at international and regional conferences:
   Design and build EVPN overlay networks on AWS for high-frequency financial trading. Connect AWS EKS Kubernetes clusters with on-premises data centers using VyOS routers and BGP EVPN. Build the entire AWS network infrastructure with 7 Terraform projects. Introduce Cloudflare Zero Trust to replace traditional VPN.
 
 - **Dec 2024 - Now | Contributor - VyOS Networks**
-  Contribute to VyOS open-source ecosystem including the vRouter-Operator Kubernetes operator, ARM64 and DPU platform porting, and STUNMESH-go WireGuard mesh networking.
+  Contribute to the VyOS open-source ecosystem including the vRouter-Operator Kubernetes operator, ARM64 and DPU platform porting, and STUNMESH-go WireGuard mesh networking.
 
 - **Sep 2023 - Dec 2024 | Solution Architect - VyOS Networks**
   Develop solution architecture for data center and cloud networking customers. Design hardware validation plans, implement VyOS on Kubernetes, support hardware partners, and create cloud VPN connection examples for AWS/Azure/GCP. Demo BGP-EVPN with VMware vCenter at VMUG Australia.
